@@ -552,7 +552,8 @@
             cleanAllItemNames();
             sortListAlphabetically();
             const pendingTotal = list.filter(i => !i.bought).length;
-            document.getElementById('total-pending-badge').innerText = pendingTotal + ' pendientes';
+           const badgeEl = document.getElementById('total-pending-badge');
+            if (badgeEl) badgeEl.innerText = pendingTotal + ' pendientes';
 
             if (view === 'home') {
                 document.getElementById('view-home').classList.remove('view-hidden');
