@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <title>SuperList - Compras de la Casa</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -59,7 +59,7 @@
         
         .detail-header { background: #ffffff; padding: 14px; border-radius: 14px; border: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: sticky; top: 73px; z-index: 25; box-shadow: 0 4px 12px rgba(0,0,0,0.08); backdrop-filter: blur(5px); }
         
-        .form-box { background: #ffffff; padding: 16px; border-radius: 16px; border: 1px solid #cbd5e1; margin-bottom: 16px; display: flex; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .form-box { background: #ffffff; padding: 16px; border-radius: 16px; border: 1px solid #cbd5e1; margin-bottom: 12px; display: flex; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
         .form-box input { background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px; border-radius: 10px; color: #1e293b; font-size: 14px; outline: none; }
         
         .item-row { background: #ffffff; border: 1px solid #e2e8f0; padding: 14px; border-radius: 12px; display: flex; align-items: center; margin-bottom: 10px; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
@@ -177,6 +177,12 @@
                 <button type="button" onclick="promptManualItem()" class="btn btn-primary">➕</button>
             </div>
 
+            <div id="category-uncheck-bar" style="margin-bottom: 14px; display: flex; justify-content: flex-end;">
+                <button type="button" onclick="uncheckCurrentView()" class="btn btn-info" style="font-size: 12px; padding: 7px 12px;">
+                    🔄 Destachar tachados de esta vista
+                </button>
+            </div>
+
             <div id="items-list-container"></div>
         </div>
     </main>
@@ -207,6 +213,18 @@
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
                 <button type="button" onclick="closeDuplicateModal()" class="btn">Cancelar</button>
                 <button type="button" onclick="confirmDeleteDuplicates()" class="btn btn-danger">Sí, borrar duplicados</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="uncheck-modal" class="modal view-hidden">
+        <div class="modal-content">
+            <h3 style="color: #0f172a; font-size: 16px;">🔄 Destachar por Rubro</h3>
+            <p style="font-size: 13px; color: #475569;">Elegí qué rubros querés volver a poner como pendientes:</p>
+            <div id="uncheck-cats-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; padding: 4px;"></div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+                <button type="button" onclick="closeUncheckModal()" class="btn">Cancelar</button>
+                <button type="button" onclick="confirmUncheckSelectedCats()" class="btn btn-info">Destachar elegidos</button>
             </div>
         </div>
     </div>
@@ -490,17 +508,89 @@
         }
 
         window.uncheckAllItems = function() {
-            const boughtCount = list.filter(i => i.bought).length;
-            if (boughtCount === 0) {
-                alert('No hay productos tachados.');
+            const boughtItems = list.filter(i => i.bought);
+            if (boughtItems.length === 0) {
+                alert('No hay productos tachados en ningún rubro.');
                 return;
             }
 
-            if (confirm(`¿Querés destachar los ${boughtCount} productos comprados?`)) {
-                list.forEach(item => { item.bought = false; });
+            const container = document.getElementById('uncheck-cats-container');
+            container.innerHTML = '';
+
+            let hasAny = false;
+            for (const [key, cat] of Object.entries(CATEGORIES)) {
+                const count = boughtItems.filter(i => i.cat === key).length;
+                if (count > 0) {
+                    hasAny = true;
+                    const label = document.createElement('label');
+                    label.style.cssText = 'display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: #0f172a;';
+                    label.innerHTML = `
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" class="uncheck-cat-checkbox" value="${key}" style="width: 18px; height: 18px; accent-color: #0284c7;">
+                            <span>${cat.icon} ${cat.title}</span>
+                        </span>
+                        <span style="font-size: 12px; color: #0284c7; background: #e0f2fe; padding: 2px 8px; border-radius: 10px;">${count} tachados</span>
+                    `;
+                    container.appendChild(label);
+                }
+            }
+
+            if (hasAny) {
+                document.getElementById('uncheck-modal').classList.remove('view-hidden');
+            }
+        }
+
+        window.closeUncheckModal = function() {
+            document.getElementById('uncheck-modal').classList.add('view-hidden');
+        }
+
+        window.confirmUncheckSelectedCats = function() {
+            const checkboxes = document.querySelectorAll('.uncheck-cat-checkbox:checked');
+            const selectedCats = Array.from(checkboxes).map(cb => cb.value);
+
+            if (selectedCats.length === 0) {
+                alert('Seleccioná al menos un rubro para destachar.');
+                return;
+            }
+
+            let count = 0;
+            list.forEach(item => {
+                if (item.bought && selectedCats.includes(item.cat)) {
+                    item.bought = false;
+                    count++;
+                }
+            });
+
+            saveToCloud();
+            closeUncheckModal();
+            render();
+            alert(`¡Listo! Se destacharon ${count} productos de los rubros elegidos.`);
+        }
+
+        window.uncheckCurrentView = function() {
+            let targetItems = [];
+            let label = '';
+
+            if (view === 'category' && activeCat) {
+                targetItems = list.filter(i => i.cat === activeCat && i.bought);
+                label = CATEGORIES[activeCat]?.title || 'este rubro';
+            } else if (view === 'all') {
+                targetItems = list.filter(i => i.bought);
+                label = 'todo el changuito';
+            } else if (view === 'search') {
+                targetItems = list.filter(i => i.bought && stripLeadingBullet(i.name).toLowerCase().includes(searchQuery.toLowerCase()));
+                label = 'esta búsqueda';
+            }
+
+            if (targetItems.length === 0) {
+                alert(`No hay productos tachados en ${label}.`);
+                return;
+            }
+
+            if (confirm(`¿Querés destachar los ${targetItems.length} productos comprados de ${label}?`)) {
+                targetItems.forEach(item => { item.bought = false; });
                 saveToCloud();
                 render();
-                alert('¡Lista renovada a pendientes!');
             }
         }
 
@@ -553,15 +643,16 @@
             cleanAllItemNames();
             sortListAlphabetically();
             const pendingTotal = list.filter(i => !i.bought).length;
-            document.getElementById('total-pending-badge').innerText = pendingTotal + ' pendientes';
+            const badgeEl = document.getElementById('total-pending-badge');
+            if (badgeEl) badgeEl.innerText = pendingTotal + ' pendientes';
 
             if (view === 'home') {
-                document.getElementById('view-home').classList.remove('view-hidden');
-                document.getElementById('view-category').classList.add('view-hidden');
+                document.getElementById('view-home')?.classList.remove('view-hidden');
+                document.getElementById('view-category')?.classList.add('view-hidden');
                 renderGrid();
             } else {
-                document.getElementById('view-home').classList.add('view-hidden');
-                document.getElementById('view-category').classList.remove('view-hidden');
+                document.getElementById('view-home')?.classList.add('view-hidden');
+                document.getElementById('view-category')?.classList.remove('view-hidden');
                 renderDetail();
             }
             updateBulkBar();
@@ -569,6 +660,7 @@
 
         function renderGrid() {
             const grid = document.getElementById('categories-grid');
+            if (!grid) return;
             grid.innerHTML = '';
             for (const [key, cat] of Object.entries(CATEGORIES)) {
                 const items = list.filter(i => i.cat === key);
@@ -599,21 +691,22 @@
             const titleEl = document.getElementById('active-category-title');
             const counterEl = document.getElementById('active-category-counter');
             const container = document.getElementById('items-list-container');
+            if (!container) return;
             container.innerHTML = '';
 
             let filtered = [];
             if (view === 'category') {
-                titleEl.innerText = CATEGORIES[activeCat]?.title || 'Rubro';
+                if (titleEl) titleEl.innerText = CATEGORIES[activeCat]?.title || 'Rubro';
                 filtered = list.filter(i => i.cat === activeCat);
             } else if (view === 'all') {
-                titleEl.innerText = 'Todo el Changuito';
+                if (titleEl) titleEl.innerText = 'Todo el Changuito';
                 filtered = [...list];
             } else if (view === 'search') {
-                titleEl.innerText = `Búsqueda: "${searchQuery}"`;
+                if (titleEl) titleEl.innerText = `Búsqueda: "${searchQuery}"`;
                 filtered = list.filter(i => stripLeadingBullet(i.name).toLowerCase().includes(searchQuery.toLowerCase()));
             }
 
-            counterEl.innerText = `${filtered.filter(i => !i.bought).length} pendientes de ${filtered.length} total`;
+            if (counterEl) counterEl.innerText = `${filtered.filter(i => !i.bought).length} pendientes de ${filtered.length} total`;
 
             if (filtered.length === 0) {
                 container.innerHTML = `<div style="text-align:center; padding:40px; color:#64748b; font-size:14px;">No hay productos.</div>`;
@@ -673,13 +766,16 @@
             const bar = document.getElementById('bulk-action-bar');
             const countEl = document.getElementById('selected-count');
             const selectEl = document.getElementById('bulk-target-cat');
+            if (!bar) return;
 
             if (selectedIds.size > 0) {
                 bar.classList.remove('view-hidden');
-                countEl.innerText = `${selectedIds.size} seleccionados`;
-                selectEl.innerHTML = '';
-                for (const [k, c] of Object.entries(CATEGORIES)) {
-                    selectEl.innerHTML += `<option value="${k}">${c.title}</option>`;
+                if (countEl) countEl.innerText = `${selectedIds.size} seleccionados`;
+                if (selectEl) {
+                    selectEl.innerHTML = '';
+                    for (const [k, c] of Object.entries(CATEGORIES)) {
+                        selectEl.innerHTML += `<option value="${k}">${c.title}</option>`;
+                    }
                 }
             } else {
                 bar.classList.add('view-hidden');
