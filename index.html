@@ -269,13 +269,26 @@
         let duplicateIdsToRemove = [];
         let isSyncingFromCloud = false;
 
+        // FUNCIÓN DE ORDENAMIENTO ALFABÉTICO AUTOMÁTICO
+        function sortListAlphabetically() {
+            list.sort((a, b) => {
+                // Primero los pendientes (false), abajo los comprados (true)
+                if (a.bought !== b.bought) return a.bought ? 1 : -1;
+                // Dentro de cada grupo, orden alfabético real en español (ignorando acentos y mayúsculas)
+                return a.name.trim().localeCompare(b.name.trim(), 'es', { sensitivity: 'base' });
+            });
+        }
+
         function init() {
-            // 1. Recuperar de inmediato del navegador por seguridad para que nunca empiece vacío
+            // 1. Recuperar de inmediato del navegador por seguridad
             const localSaved = localStorage.getItem('superlist_db_master');
             if (localSaved) {
                 try {
                     const parsed = JSON.parse(localSaved);
-                    if (Array.isArray(parsed) && parsed.length > 0) list = parsed;
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        list = parsed;
+                        sortListAlphabetically();
+                    }
                 } catch(e) {}
             }
 
@@ -295,10 +308,10 @@
             onSnapshot(docRef, (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    // Solo actualizamos si la nube tiene datos reales y no viene vacía por error
                     if (data.list && data.list.length > 0) {
                         isSyncingFromCloud = true;
                         list = data.list;
+                        sortListAlphabetically();
                         localStorage.setItem('superlist_db_master', JSON.stringify(list));
                         if (data.categories && Object.keys(data.categories).length > 0) {
                             CATEGORIES = data.categories;
@@ -308,15 +321,16 @@
                         isSyncingFromCloud = false;
                     }
                 } else if (list.length > 0) {
-                    // Si la nube está vacía pero nosotros tenemos datos, subimos los nuestros
                     saveToCloud();
                 }
             });
         }
 
         async function saveToCloud() {
+            // Siempre ordenar antes de guardar en local y en la nube
+            sortListAlphabetically();
+
             if (isSyncingFromCloud) return;
-            // Guardar copia local de respaldo siempre
             localStorage.setItem('superlist_db_master', JSON.stringify(list));
             localStorage.setItem('superlist_cats_master', JSON.stringify(CATEGORIES));
 
@@ -333,6 +347,7 @@
         }
 
         window.exportData = function() {
+            sortListAlphabetically();
             const data = { categories: CATEGORIES, list: list };
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
             const downloadAnchor = document.createElement('a');
@@ -355,7 +370,7 @@
                             CATEGORIES = parsed.categories;
                             saveToCloud();
                             render();
-                            alert(`¡Éxito! Se importaron ${list.length} productos y se subieron a la nube.`);
+                            alert(`¡Éxito! Se importaron ${list.length} productos ordenados alfabéticamente.`);
                         } else {
                             alert('El archivo no tiene el formato correcto.');
                         }
@@ -477,6 +492,7 @@
         }
 
         window.shareWhatsApp = function() {
+            sortListAlphabetically();
             const pendingItems = list.filter(i => !i.bought);
             if (pendingItems.length === 0) {
                 alert('No hay pendientes para compartir.');
@@ -520,6 +536,7 @@
         }
 
         function render() {
+            sortListAlphabetically();
             const pendingTotal = list.filter(i => !i.bought).length;
             document.getElementById('total-pending-badge').innerText = pendingTotal + ' pendientes';
 
@@ -575,7 +592,7 @@
                 filtered = list.filter(i => i.cat === activeCat);
             } else if (view === 'all') {
                 titleEl.innerText = 'Todo el Changuito';
-                filtered = list;
+                filtered = [...list];
             } else if (view === 'search') {
                 titleEl.innerText = `Búsqueda: "${searchQuery}"`;
                 filtered = list.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -588,9 +605,10 @@
                 return;
             }
 
+            // Garantizar orden alfabético en la vista actual
             filtered.sort((a, b) => {
                 if (a.bought !== b.bought) return a.bought ? 1 : -1;
-                return a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
+                return a.name.trim().localeCompare(b.name.trim(), 'es', { sensitivity: 'base' });
             });
 
             filtered.forEach(item => {
@@ -671,7 +689,11 @@
 
         window.updateName = function(id, val) {
             const item = list.find(i => i.id === id);
-            if (item && val.trim()) { item.name = val.trim(); saveToCloud(); render(); }
+            if (item && val.trim()) { 
+                item.name = val.trim(); 
+                saveToCloud(); 
+                render(); 
+            }
         }
 
         window.changeItemCategory = function(id, newCat) {
