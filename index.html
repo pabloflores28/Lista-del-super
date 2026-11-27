@@ -1,242 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SuperList - Compras de la Casa</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background-color: #f1f5f9; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
-        header { background-color: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 30; padding: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .max { max-width: 800px; margin: 0 auto; width: 100%; display: flex; justify-content: space-between; align-items: center; }
-        .logo-box { display: flex; align-items: center; gap: 12px; cursor: pointer; }
-        .icon-cart { background: #059669; color: white; padding: 10px; border-radius: 12px; font-size: 18px; }
-        .btn { background: #e2e8f0; color: #334155; border: none; padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; justify-content: center; }
-        .btn-primary { background: #059669; color: white; }
-        .btn-warning { background: #d97706; color: white; }
-        .btn-danger { background: #dc2626; color: white; }
-        .btn-info { background: #0284c7; color: white; }
-        .btn-success { background: #16a34a; color: white; }
-        .btn-purple { background: #9333ea; color: white; }
-        .btn:hover { opacity: 0.9; }
-        main { max-width: 800px; margin: 0 auto; width: 100%; padding: 20px 16px; flex: 1; padding-bottom: 140px; }
-        
-        .action-buttons-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-        
-        .quick-input-box { background: #ffffff; padding: 14px 16px; border-radius: 16px; border: 1px solid #cbd5e1; display: flex; gap: 8px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .quick-input-box input { flex: 1; background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 10px; color: #1e293b; font-size: 14px; outline: none; }
-        
-        .search-bar { background: #ffffff; padding: 16px; border-radius: 16px; border: 1px solid #cbd5e1; display: flex; gap: 10px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .search-bar input { flex: 1; background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 10px; color: #1e293b; font-size: 14px; outline: none; }
-        .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .section-title h2 { font-size: 18px; color: #0f172a; font-weight: 700; }
-        .badge { background: #ffffff; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 20px; font-size: 12px; color: #64748b; font-weight: 600; }
-        
-        .grid-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-        .cat-card { 
-            border-radius: 20px; 
-            padding: 20px; 
-            cursor: pointer; 
-            transition: transform 0.2s, box-shadow 0.2s; 
-            display: flex; 
-            flex-direction: column; 
-            gap: 14px; 
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-            border: 1px solid rgba(0,0,0,0.08);
-        }
-        .cat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); filter: brightness(0.97); }
-        
-        .cat-header { display: flex; justify-content: space-between; align-items: center; }
-        .cat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-        .cat-pending { background: rgba(255,255,255,0.85); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 12px; backdrop-filter: blur(4px); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-        .cat-info h3 { font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
-        .cat-info p { font-size: 12px; color: #475569; font-weight: 500; }
-        .progress-bar { width: 100%; height: 6px; background: rgba(0,0,0,0.1); border-radius: 3px; overflow: hidden; }
-        .progress-fill { height: 100%; width: 0%; transition: width 0.3s; }
-        
-        .view-hidden { display: none !important; }
-        
-        .detail-header { background: #ffffff; padding: 14px; border-radius: 14px; border: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: sticky; top: 73px; z-index: 25; box-shadow: 0 4px 12px rgba(0,0,0,0.08); backdrop-filter: blur(5px); }
-        
-        .form-box { background: #ffffff; padding: 16px; border-radius: 16px; border: 1px solid #cbd5e1; margin-bottom: 16px; display: flex; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .form-box input { background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px; border-radius: 10px; color: #1e293b; font-size: 14px; outline: none; }
-        
-        /* DISEÑO DE CADA FILA DE PRODUCTO */
-        .item-row { background: #ffffff; border: 1px solid #e2e8f0; padding: 14px; border-radius: 12px; display: flex; align-items: center; margin-bottom: 10px; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-        .item-row.bought { opacity: 0.6; background: #f1f5f9; }
-        .item-row.bought .item-name-input { text-decoration: line-through; color: #64748b; }
-        
-        /* 1. COMPRADO (Lado Izquierdo, Grande) */
-        .checkbox-group-bought { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f0fdf4; border: 2px solid #16a34a; padding: 8px 10px; border-radius: 10px; flex-shrink: 0; }
-        .checkbox-group-bought label { font-size: 9px; color: #15803d; font-weight: 800; text-transform: uppercase; }
-        .item-bought-check { width: 22px; height: 22px; accent-color: #059669; cursor: pointer; }
-
-        /* CENTRO (Nombre, cantidad y selector de rubro) */
-        .item-center { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-        .item-name-input { background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 8px; width: 100%; outline: none; }
-        .item-name-input:focus { border-color: #059669; background: #ffffff; }
-
-        .item-details-row { display: flex; gap: 8px; align-items: center; }
-        .item-qty { background: #f8fafc; border: 1px solid #cbd5e1; color: #047857; font-size: 12px; font-weight: 600; padding: 5px 8px; border-radius: 6px; width: 85px; outline: none; }
-        .item-cat-select { background: #f8fafc; border: 1px solid #cbd5e1; color: #475569; font-size: 11px; padding: 5px 8px; border-radius: 6px; outline: none; cursor: pointer; flex: 1; }
-
-        /* LADO DERECHO (Eliminar + Mover) */
-        .item-right-actions { display: flex; align-items: center; gap: 8px; border-left: 1px solid #e2e8f0; padding-left: 10px; flex-shrink: 0; }
-        
-        .trash-btn { background: #ffeeec; border: 1px solid #fecaca; color: #dc2626; cursor: pointer; font-size: 16px; padding: 8px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
-        .trash-btn:hover { background: #dc2626; color: white; }
-
-        .checkbox-group-move { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 8px; border-radius: 8px; }
-        .checkbox-group-move label { font-size: 9px; color: #1d4ed8; font-weight: bold; text-transform: uppercase; }
-        .item-select-multi { width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer; }
-        
-        .bulk-bar { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); background: #ffffff; border: 1px solid #cbd5e1; padding: 12px 20px; border-radius: 20px; display: flex; gap: 12px; align-items: center; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 45; width: 90%; max-width: 500px; }
-        .bulk-bar select { background: #f8fafc; border: 1px solid #cbd5e1; color: #1e293b; padding: 6px 10px; border-radius: 8px; font-size: 12px; outline: none; flex: 1; }
-
-        .footer-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.95); border-top: 1px solid #e2e8f0; padding: 12px; z-index: 40; backdrop-filter: blur(5px); box-shadow: 0 -4px 10px rgba(0,0,0,0.03); }
-        .footer-content { max-width: 400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .nav-btn { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; color: #475569; padding: 10px; border-radius: 14px; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .mic-fab { width: 56px; height: 56px; background: linear-gradient(135deg, #059669, #0d9488); border: 3px solid #ffffff; border-radius: 50%; color: white; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; top: -16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2); }
-        
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; backdrop-filter: blur(3px); }
-        .modal-content { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 20px; width: 100%; max-width: 420px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); }
-        .duplicate-list { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; max-height: 150px; overflow-y: auto; font-size: 13px; color: #dc2626; }
-
-        .new-cat-box { background: #ffffff; border: 1px solid #cbd5e1; padding: 12px 16px; border-radius: 16px; display: flex; gap: 10px; margin-bottom: 16px; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .new-cat-box input { flex: 1; background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 8px; color: #1e293b; font-size: 13px; outline: none; }
-    </style>
-</head>
-<body>
-
-    <header>
-        <div class="max">
-            <div class="logo-box" onclick="goHome()">
-                <div class="icon-cart">🛒</div>
-                <div>
-                    <h1 style="font-size: 16px; font-weight: bold; color: #0f172a;">SuperList</h1>
-                    <p style="font-size: 11px; color: #059669; font-weight: 600;">Sincronizado en la Nube ☁️</p>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <main>
-        <!-- VISTA HOME -->
-        <div id="view-home">
-            <div class="quick-input-box">
-                <input type="text" id="quick-text-input" placeholder="Escribí uno o varios productos o 'tacha...' y Enter ⌨️" onkeypress="if(event.key==='Enter') handleQuickText()">
-                <button type="button" onclick="handleQuickText()" class="btn btn-primary" style="padding: 10px 16px;">➕</button>
-            </div>
-
-            <div class="action-buttons-box">
-                <button type="button" onclick="checkDuplicates()" class="btn btn-warning" style="padding: 10px;">
-                    🧹 Duplicados
-                </button>
-                <button type="button" onclick="uncheckAllItems()" class="btn btn-info" style="padding: 10px;">
-                    🔄 Destachar
-                </button>
-                <button type="button" onclick="exportData()" class="btn btn-purple" style="padding: 10px;">
-                    📤 Exportar
-                </button>
-                <button type="button" onclick="document.getElementById('import-file').click()" class="btn btn-success" style="padding: 10px;">
-                    📥 Importar
-                </button>
-                <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
-                <button type="button" onclick="shareWhatsApp()" class="btn btn-success" style="grid-column: span 2; padding: 12px;">
-                    💬 Compartir por WhatsApp
-                </button>
-            </div>
-
-            <div class="search-bar">
-                <input type="text" id="global-search" placeholder="Buscar producto..." onkeypress="if(event.key==='Enter') triggerSearch()">
-                <button type="button" onclick="triggerSearch()" class="btn btn-primary">🔍 Buscar</button>
-            </div>
-
-            <!-- Creador de Rubro Nuevo -->
-            <div class="new-cat-box">
-                <span style="font-size: 13px; color: #059669; font-weight: 700;">➕ Nuevo Rubro:</span>
-                <input type="text" id="new-cat-input" placeholder="Ej: Verdulería, Carnicería..." onkeypress="if(event.key==='Enter') createCategory()">
-                <button type="button" onclick="createCategory()" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">Crear</button>
-            </div>
-
-            <div class="section-title">
-                <h2>📁 Rubros de la Casa</h2>
-                <span class="badge" id="total-pending-badge">0 pendientes</span>
-            </div>
-
-            <div id="categories-grid" class="grid-categories"></div>
-        </div>
-
-        <!-- VISTA DETALLE -->
-        <div id="view-category" class="view-hidden">
-            <div class="detail-header">
-                <button type="button" onclick="goHome()" class="btn">⬅ Volver</button>
-                <div style="text-align: right;">
-                    <h3 id="active-category-title" style="font-size: 15px; color: #0f172a; font-weight: 700;">Rubro</h3>
-                    <p id="active-category-counter" style="font-size: 11px; color: #64748b; font-weight: 500;">0 ítems</p>
-                </div>
-            </div>
-
-            <div class="form-box">
-                <input type="text" id="manual-name" placeholder="Producto nuevo..." style="flex: 1;" onkeypress="if(event.key==='Enter') promptManualItem()">
-                <input type="text" id="manual-qty" placeholder="Cant." style="width: 80px;" onkeypress="if(event.key==='Enter') promptManualItem()">
-                <button type="button" onclick="promptManualItem()" class="btn btn-primary">➕</button>
-            </div>
-
-            <div id="items-list-container"></div>
-        </div>
-    </main>
-
-    <!-- MODAL DE CONFIRMACIÓN / ELECCIÓN DE RUBRO -->
-    <div id="confirm-modal" class="modal view-hidden">
-        <div class="modal-content">
-            <h3 style="color: #0f172a; font-size: 16px;">📁 ¿En qué rubro lo ponemos?</h3>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <label style="font-size: 11px; color: #64748b; font-weight: bold;">PRODUCTO CAPTURADO:</label>
-                <input type="text" id="confirm-name-input" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 600; outline: none;">
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <label style="font-size: 11px; color: #64748b; font-weight: bold;">SELECCIONAR RUBRO:</label>
-                <select id="confirm-cat-select" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px; border-radius: 10px; font-size: 14px; outline: none; width: 100%;"></select>
-            </div>
-            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
-                <button type="button" onclick="closeConfirmModal()" class="btn">Cancelar</button>
-                <button type="button" onclick="saveConfirmedItem()" class="btn btn-primary">Guardar en este rubro</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL DE DUPLICADOS -->
-    <div id="duplicate-modal" class="modal view-hidden">
-        <div class="modal-content">
-            <h3 style="color: #0f172a; font-size: 16px;">🧹 Limpieza de Duplicados</h3>
-            <p id="duplicate-msg" style="font-size: 13px; color: #475569; line-height: 1.4;"></p>
-            <div id="duplicate-list-container" class="duplicate-list"></div>
-            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
-                <button type="button" onclick="closeDuplicateModal()" class="btn">Cancelar</button>
-                <button type="button" onclick="confirmDeleteDuplicates()" class="btn btn-danger">Sí, borrar duplicados</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- BARRA FLOTANTE DE SELECCIÓN MÚLTIPLE -->
-    <div id="bulk-action-bar" class="bulk-bar view-hidden">
-        <span id="selected-count" style="font-size: 12px; color: #2563eb; font-weight: bold;">0 seleccionados</span>
-        <select id="bulk-target-cat"></select>
-        <button type="button" onclick="applyBulkMove()" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">Mover</button>
-    </div>
-
-    <!-- BARRA INFERIOR -->
-    <div class="footer-nav">
-        <div class="footer-content">
-            <button type="button" onclick="goHome()" class="nav-btn">🏠 <span>Rubros</span></button>
-            <button type="button" id="mic-btn" onclick="toggleVoice()" class="mic-fab" title="Tocá y hablá">🎤</button>
-            <button type="button" onclick="showAllItems()" class="nav-btn">📋 <span>Changuito</span></button>
-        </div>
-        <div id="voice-status" style="text-align: center; font-size: 12px; color: #059669; font-weight: bold; margin-top: 6px; display: none;">🎙️ Escuchando...</div>
-    </div>
-
-    <!-- SCRIPT FIREBASE Y APLICACIÓN -->
+<!-- SCRIPT FIREBASE Y APLICACIÓN -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -269,24 +31,44 @@
         let duplicateIdsToRemove = [];
         let isSyncingFromCloud = false;
 
-        // FUNCIÓN DE ORDENAMIENTO ALFABÉTICO AUTOMÁTICO
+        // Quita el punto + espacio (o viñetas/espacios al inicio) de un texto
+        function stripLeadingBullet(name) {
+            return (name || '').replace(/^[•·\-*]+\s*/, '').trim();
+        }
+
+        // Limpia todos los ítems de la lista de un saque
+        function cleanAllItemNames() {
+            let changed = false;
+            list.forEach(item => {
+                if (typeof item.name === 'string') {
+                    const cleaned = stripLeadingBullet(item.name);
+                    if (cleaned !== item.name) {
+                        item.name = cleaned;
+                        changed = true;
+                    }
+                }
+            });
+            return changed;
+        }
+
+        // Ordena alfabéticamente (pendientes primero, luego comprados)
         function sortListAlphabetically() {
             list.sort((a, b) => {
-                // Primero los pendientes (false), abajo los comprados (true)
                 if (a.bought !== b.bought) return a.bought ? 1 : -1;
-                // Dentro de cada grupo, orden alfabético real en español (ignorando acentos y mayúsculas)
-                return a.name.trim().localeCompare(b.name.trim(), 'es', { sensitivity: 'base' });
+                const nameA = stripLeadingBullet(a.name);
+                const nameB = stripLeadingBullet(b.name);
+                return nameA.localeCompare(nameB, 'es', { sensitivity: 'base', numeric: true });
             });
         }
 
         function init() {
-            // 1. Recuperar de inmediato del navegador por seguridad
             const localSaved = localStorage.getItem('superlist_db_master');
             if (localSaved) {
                 try {
                     const parsed = JSON.parse(localSaved);
                     if (Array.isArray(parsed) && parsed.length > 0) {
                         list = parsed;
+                        cleanAllItemNames();
                         sortListAlphabetically();
                     }
                 } catch(e) {}
@@ -302,7 +84,6 @@
 
             render();
 
-            // 2. Conectar a Firebase en tiempo real
             const docRef = doc(db, "supermercado", "lista_casa");
             
             onSnapshot(docRef, (docSnap) => {
@@ -311,6 +92,7 @@
                     if (data.list && data.list.length > 0) {
                         isSyncingFromCloud = true;
                         list = data.list;
+                        const wasCleaned = cleanAllItemNames();
                         sortListAlphabetically();
                         localStorage.setItem('superlist_db_master', JSON.stringify(list));
                         if (data.categories && Object.keys(data.categories).length > 0) {
@@ -319,6 +101,11 @@
                         }
                         render();
                         isSyncingFromCloud = false;
+
+                        // Si se limpiaron puntos en este dispositivo, actualizamos la nube para todos
+                        if (wasCleaned) {
+                            saveToCloud();
+                        }
                     }
                 } else if (list.length > 0) {
                     saveToCloud();
@@ -327,7 +114,7 @@
         }
 
         async function saveToCloud() {
-            // Siempre ordenar antes de guardar en local y en la nube
+            cleanAllItemNames();
             sortListAlphabetically();
 
             if (isSyncingFromCloud) return;
@@ -347,6 +134,7 @@
         }
 
         window.exportData = function() {
+            cleanAllItemNames();
             sortListAlphabetically();
             const data = { categories: CATEGORIES, list: list };
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
@@ -368,9 +156,11 @@
                         if (parsed.list && parsed.categories) {
                             list = parsed.list;
                             CATEGORIES = parsed.categories;
+                            cleanAllItemNames();
+                            sortListAlphabetically();
                             saveToCloud();
                             render();
-                            alert(`¡Éxito! Se importaron ${list.length} productos ordenados alfabéticamente.`);
+                            alert(`¡Éxito! Se importaron ${list.length} productos limpios y ordenados.`);
                         } else {
                             alert('El archivo no tiene el formato correcto.');
                         }
@@ -403,7 +193,7 @@
                 subItems.forEach(sub => {
                     let searchWords = sub.split(/\s+/);
                     let found = list.find(i => {
-                        let itemNameNorm = i.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                        let itemNameNorm = stripLeadingBullet(i.name).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                         return searchWords.some(word => word.length > 2 && itemNameNorm.includes(word)) || itemNameNorm.includes(sub);
                     });
 
@@ -426,8 +216,8 @@
                     alert(`No encontré ninguno de los productos mencionados.`);
                 }
             } else {
-                let cleanName = spoken.replace(/^(comprar|agregar|anotar)\s+/i, '').trim();
-                if (!cleanName) cleanName = spoken;
+                let cleanName = stripLeadingBullet(spoken.replace(/^(comprar|agregar|anotar)\s+/i, '').trim());
+                if (!cleanName) cleanName = stripLeadingBullet(spoken);
 
                 let defaultCat = (view === 'category' && activeCat) ? activeCat : 'otros';
                 openConfirmModal(cleanName.charAt(0).toUpperCase() + cleanName.slice(1), '1 un.', defaultCat);
@@ -440,10 +230,10 @@
             const duplicateNamesDisplay = [];
 
             list.forEach(item => {
-                const cleanName = item.name.trim().toLowerCase();
+                const cleanName = stripLeadingBullet(item.name).toLowerCase();
                 if (seenNames.has(cleanName)) {
                     duplicateIdsToRemove.push(item.id);
-                    duplicateNamesDisplay.push(`• ${item.name} (${item.qty || '1 un.'})`);
+                    duplicateNamesDisplay.push(`• ${stripLeadingBullet(item.name)} (${item.qty || '1 un.'})`);
                 } else {
                     seenNames.add(cleanName);
                 }
@@ -492,6 +282,7 @@
         }
 
         window.shareWhatsApp = function() {
+            cleanAllItemNames();
             sortListAlphabetically();
             const pendingItems = list.filter(i => !i.bought);
             if (pendingItems.length === 0) {
@@ -536,6 +327,7 @@
         }
 
         function render() {
+            cleanAllItemNames();
             sortListAlphabetically();
             const pendingTotal = list.filter(i => !i.bought).length;
             document.getElementById('total-pending-badge').innerText = pendingTotal + ' pendientes';
@@ -595,7 +387,7 @@
                 filtered = [...list];
             } else if (view === 'search') {
                 titleEl.innerText = `Búsqueda: "${searchQuery}"`;
-                filtered = list.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase()));
+                filtered = list.filter(i => stripLeadingBullet(i.name).toLowerCase().includes(searchQuery.toLowerCase()));
             }
 
             counterEl.innerText = `${filtered.filter(i => !i.bought).length} pendientes de ${filtered.length} total`;
@@ -605,15 +397,17 @@
                 return;
             }
 
-            // Garantizar orden alfabético en la vista actual
             filtered.sort((a, b) => {
                 if (a.bought !== b.bought) return a.bought ? 1 : -1;
-                return a.name.trim().localeCompare(b.name.trim(), 'es', { sensitivity: 'base' });
+                const nameA = stripLeadingBullet(a.name);
+                const nameB = stripLeadingBullet(b.name);
+                return nameA.localeCompare(nameB, 'es', { sensitivity: 'base', numeric: true });
             });
 
             filtered.forEach(item => {
                 const row = document.createElement('div');
                 row.className = `item-row ${item.bought ? 'bought' : ''}`;
+                const cleanName = stripLeadingBullet(item.name);
                 
                 let optionsHtml = '';
                 for (const [k, c] of Object.entries(CATEGORIES)) {
@@ -627,9 +421,9 @@
                     </div>
 
                     <div class="item-center">
-                        <input type="text" class="item-name-input" value="${item.name}" onchange="updateName('${item.id}', this.value)">
+                        <input type="text" class="item-name-input" value="${cleanName.replace(/"/g, '&quot;')}" onchange="updateName('${item.id}', this.value)">
                         <div class="item-details-row">
-                            <input type="text" class="item-qty" value="${item.qty || ''}" placeholder="Cant..." onchange="updateQty('${item.id}', this.value)">
+                            <input type="text" class="item-qty" value="${(item.qty || '').replace(/"/g, '&quot;')}" placeholder="Cant..." onchange="updateQty('${item.id}', this.value)">
                             <select class="item-cat-select" onchange="changeItemCategory('${item.id}', this.value)">${optionsHtml}</select>
                         </div>
                     </div>
@@ -689,8 +483,9 @@
 
         window.updateName = function(id, val) {
             const item = list.find(i => i.id === id);
-            if (item && val.trim()) { 
-                item.name = val.trim(); 
+            const cleaned = stripLeadingBullet(val);
+            if (item && cleaned) { 
+                item.name = cleaned; 
                 saveToCloud(); 
                 render(); 
             }
@@ -704,7 +499,7 @@
         window.promptManualItem = function() {
             const nameInput = document.getElementById('manual-name');
             const qtyInput = document.getElementById('manual-qty');
-            const name = nameInput.value.trim();
+            const name = stripLeadingBullet(nameInput.value);
             const qty = qtyInput.value.trim() || '1 un.';
             if (!name) return;
             openConfirmModal(name, qty, (view === 'category' && activeCat) ? activeCat : 'otros');
@@ -713,7 +508,7 @@
         }
 
         function openConfirmModal(productName, productQty, suggestedCat) {
-            document.getElementById('confirm-name-input').value = productName;
+            document.getElementById('confirm-name-input').value = stripLeadingBullet(productName);
             const select = document.getElementById('confirm-cat-select');
             select.innerHTML = '';
             for (const [k, c] of Object.entries(CATEGORIES)) {
@@ -725,7 +520,7 @@
         window.closeConfirmModal = function() { document.getElementById('confirm-modal').classList.add('view-hidden'); }
 
         window.saveConfirmedItem = function() {
-            const finalName = document.getElementById('confirm-name-input').value.trim();
+            const finalName = stripLeadingBullet(document.getElementById('confirm-name-input').value);
             const finalCat = document.getElementById('confirm-cat-select').value;
             if (!finalName) return;
 
@@ -804,5 +599,3 @@
 
         init();
     </script>
-</body>
-</html>
